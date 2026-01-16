@@ -1,4 +1,4 @@
-# File: .github/workflows/deploy.yml
+# File: .github/workflows/deploy-news-adapter.yml
 name: Deploy AGL News Adapter
 
 on:
@@ -8,10 +8,13 @@ on:
 
 jobs:
   call-deployment-workflow:
-    uses: aaronsumner1996/gcp-admin-workflows/.github/workflows/deploy-microservice.yml@main # <--- Path to your reusable workflow
+    uses: aaronsumner1996/gcp-admin-workflows/.github/workflows/deploy-microservice.yml@main
+    permissions: # <--- ADD THIS BLOCK
+      id-token: 'write' # This is crucial for Workload Identity Federation
+      contents: 'read'  # Also good practice to include if the reusable workflow needs it
     with:
-      service_name: agl-news-adapter
-      image_name: agl-news-adapter
+      service_name: agl-news-adapter # <--- UPDATE NAME
+      image_name: agl-news-adapter # <--- UPDATE NAME
       k8s_deployment_file_path: K8sGcp/k8s.yaml # Path relative to THIS repository
       gcp_project_id: alg-kubernetes-test
       gke_cluster_name: gamehub-cluster-1
