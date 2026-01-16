@@ -1,0 +1,26 @@
+# File: .github/workflows/deploy.yml
+name: Deploy AGL News Adapter
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  call-deployment-workflow:
+    uses: aaronsumner1996/gcp-admin-workflows/.github/workflows/deploy-microservice.yml@main # <--- Path to your reusable workflow
+    with:
+      service_name: agl-news-adapter
+      image_name: agl-news-adapter
+      k8s_deployment_file_path: K8sGcp/k8s.yaml # Path relative to THIS repository
+      gcp_project_id: alg-kubernetes-test
+      gke_cluster_name: gamehub-cluster-1
+      gke_zone: europe-west1 # GKE cluster zone
+      artifact_registry_repo: alg-repo
+      artifact_registry_zone: europe-west2 # Your Artifact Registry zone
+      gcp_project_number: 673634375237
+      gcp_service_account_name: github-actions-deployer
+    #secrets:
+    # No secrets needed here if Workload Identity Federation is used.
+    # This section is kept for illustration if secrets were ever needed.
+    # GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

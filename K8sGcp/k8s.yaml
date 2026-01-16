@@ -1,0 +1,62 @@
+# Deployment for your Micronaut microservice
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agl-news-adapter-deployment # Added '-deployment' for clarity, good practice
+  labels:
+    app: agl-news-adapter
+spec:
+  replicas: 1 # Start with 1 replica for initial testing, scale up later
+  selector:
+    matchLabels:
+      app: agl-news-adapter
+  template:
+    metadata:
+      labels:
+        app: agl-news-adapter
+    spec:
+      containers:
+        - name: agl-news-adapter
+          image: europe-west2-docker.pkg.dev/alg-kubernetes-test/alg-repo/agl-news-adapter:latest # <--- UPDATED IMAGE PATH
+          ports:
+            - name: http # Changed name from tcp to http for clarity, common for HTTP services
+              containerPort: 8080
+          resources:
+            requests: # <--- ADDED: Resource requests help Kubernetes schedule pods
+              memory: "256Mi" # Micronaut apps often need more than 128Mi to start comfortably
+              cpu: "250m"
+            limits:
+              memory: "512Mi" # <--- UPDATED: Increased memory limit
+              cpu: "500m"
+          livenessProbe: # <--- ADDED: Checks if the application is still running
+            httpGet:
+              path: /health/liveness # Micronaut's default liveness endpoint
+              port: 8080
+            initialDelaySeconds: 30 # Give the app time to start
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe: # <--- ADDED: Checks if the application is ready to serve traffic
+            httpGet:
+              path: /health/readiness # Micronaut's default readiness endpoint
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 3
+---
+# Service to expose your Micronaut microservice within the cluster
+apiVersion: v1
+kind: Service
+metadata:
+  name: agl-news-adapter-service # Added '-service' for clarity, good practice
+  labels:
+    app: agl-news-adapter
+spec:
+  selector:
+    app: agl-news-adapter
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+  type: LoadBalancer # <--- GKE will provision a Google Cloud Load Balancer
